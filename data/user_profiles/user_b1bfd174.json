@@ -1,0 +1,9 @@
+{
+  "user_id": "user_b1bfd174",
+  "behavior_counts": {
+    "suspicious_clicks": 1
+  },
+  "nudges_given": [
+    "Avoid clicking unknown links. Hover to preview first."
+  ]
+}

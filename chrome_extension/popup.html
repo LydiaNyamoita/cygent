@@ -1,0 +1,191 @@
+<!-- popup.html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>UDA9 Cyber Coach</title>
+  <style>
+    /* Reset some defaults */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 340px;
+      padding: 20px;
+      margin: 0;
+      background: #f9fafb;
+      color: #333;
+    }
+
+    h3 {
+      margin-bottom: 12px;
+      font-weight: 600;
+      color: #0078d4;
+      border-bottom: 2px solid #0078d4;
+      padding-bottom: 6px;
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 15px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #0078d4;
+      box-shadow: 0 0 5px rgba(0, 120, 212, 0.4);
+    }
+
+    button {
+      width: 100%;
+      background-color: #0078d4;
+      border: none;
+      padding: 12px;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    button:hover {
+      background-color: #005a9e;
+    }
+
+    #nudgeOutput,
+    #phishResult {
+      margin-top: 12px;
+      font-weight: 600;
+      min-height: 24px;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    .safe {
+      color: #2e7d32;
+      /* green */
+    }
+
+    .phishing {
+      color: #d32f2f;
+      /* red */
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <h3>Get Personalized Cyber Hygiene Nudge</h3>
+  <select id="behaviorSelect" aria-label="Select risky behavior">
+    <option value="weak_password">Weak Password</option>
+    <option value="outdated_software">Outdated Software</option>
+    <option value="suspicious_clicks">Suspicious Click</option>
+  </select>
+  <button id="nudgeButton">Get Nudge</button>
+  <p id="nudgeOutput"></p>
+
+  <hr />
+
+  <h3>Phishing & Malware Detection</h3>
+  <input type="text" id="phishInput" placeholder="Enter suspicious URL or text" aria-label="Phishing input" />
+  <button id="phishButton">Analyze</button>
+  <p id="phishResult"></p>
+</body>
+<script src="popup.js"></script>
+
+</html> -->
+
+<!-- popup.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>UDA9 Cyber Coach</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 340px; padding: 20px; margin: 0;
+      background: #f9fafb; color: #333;
+    }
+    h3 {
+      margin-bottom: 12px; font-weight: 600; color: #0078d4;
+      border-bottom: 2px solid #0078d4; padding-bottom: 6px;
+    }
+    label { font-size: 12px; color: #555; display: block; margin-bottom: 6px; }
+    .hint { font-size: 12px; color: #666; margin-top: 6px; }
+    select, input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px 12px; margin-bottom: 15px;
+      border: 1.5px solid #ccc; border-radius: 6px; font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+    select:focus, input[type="text"]:focus, input[type="password"]:focus {
+      outline: none; border-color: #0078d4; box-shadow: 0 0 5px rgba(0,120,212,0.4);
+    }
+    button {
+      width: 100%; background-color: #0078d4; border: none; padding: 12px;
+      color: white; font-weight: 600; font-size: 15px; border-radius: 6px;
+      cursor: pointer; transition: background-color 0.3s ease; margin-bottom: 10px; user-select: none;
+    }
+    button:hover { background-color: #005a9e; }
+    #nudgeOutput, #phishResult, #testOut {
+      margin-top: 12px; font-weight: 600; min-height: 24px; font-size: 14px; word-wrap: break-word;
+    }
+    .safe { color: #2e7d32; }     /* green */
+    .phishing { color: #d32f2f; } /* red */
+    hr { border: none; border-top: 1px solid #ddd; margin: 20px 0; }
+    .meta { font-size: 12px; color: #666; margin-bottom: 8px; }
+    .muted { color: #777; }
+  </style>
+</head>
+<body>
+  <div class="meta">User: <span id="userId" class="muted">loading…</span></div>
+
+  <h3>Get Personalized Cyber Hygiene Nudge</h3>
+  <label for="behaviorSelect">Select risky behavior</label>
+  <select id="behaviorSelect" aria-label="Select risky behavior">
+    <option value="weak_password">Weak Password</option>
+    <option value="outdated_software">Outdated Software</option>
+    <option value="suspicious_clicks">Suspicious Click</option>
+  </select>
+  <button id="nudgeButton">Get Nudge</button>
+  <p id="nudgeOutput"></p>
+
+  <hr />
+
+  <h3>Phishing & Malware Detection</h3>
+  <label for="phishInput">Enter suspicious URL or text</label>
+  <input type="text" id="phishInput" placeholder="https://example.com/login" aria-label="Phishing input" />
+  <button id="phishButton">Analyze</button>
+  <p id="phishResult"></p>
+
+  <!-- u -->
+
+  <!-- <h3>Password Check</h3>
+  <label for="testPw">Test a password (hashed locally — never sent in plaintext)</label>
+  <input type="password" id="testPw" placeholder="Enter a test password" aria-label="Password input" />
+  <button id="testBtn">Check Password</button>
+  <p class="hint">We hash the password locally with a device-scoped pepper and only send the hash + strength meta.</p>
+  <p id="testOut"></p> -->
+
+  <script src="popup.js"></script>
+</body>
+</html>

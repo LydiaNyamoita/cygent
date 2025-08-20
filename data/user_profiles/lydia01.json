@@ -1,0 +1,9 @@
+{
+  "user_id": "lydia01",
+  "behavior_counts": {
+    "weak_password": 1
+  },
+  "nudges_given": [
+    "It's time to upgrade your password habits!"
+  ]
+}

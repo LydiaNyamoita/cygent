@@ -1,0 +1,35 @@
+{
+  "user_id": "user_001",
+  "behavior_counts": {
+    "weak_password": 16,
+    "outdated_software": 8,
+    "suspicious_clicks": 5
+  },
+  "nudges_given": [
+    "Enable 2FA to improve your account security.",
+    "It's time to upgrade your password habits!",
+    "It's time to upgrade your password habits!",
+    "It's time to upgrade your password habits!",
+    "Consider using a stronger password with symbols and numbers.",
+    "It's time to upgrade your password habits!",
+    "It's time to upgrade your password habits!",
+    "It's time to upgrade your password habits!",
+    "Enable 2FA to improve your account security.",
+    "Regular updates = stronger protection.",
+    "Think twice before clicking unusual links.",
+    "Consider using a stronger password with symbols and numbers.",
+    "Outdated apps can expose you to threats\u2014update now!",
+    "Avoid clicking unknown links. Hover to preview first.",
+    "It's time to upgrade your password habits!",
+    "It's time to upgrade your password habits!",
+    "Regular updates = stronger protection.",
+    "Avoid clicking unknown links. Hover to preview first.",
+    "Outdated apps can expose you to threats\u2014update now!",
+    "Enable 2FA to improve your account security.",
+    "Outdated apps can expose you to threats\u2014update now!",
+    "Be cautious\u2014this link could be a phishing attempt.",
+    "Outdated apps can expose you to threats\u2014update now!",
+    "Consider using a stronger password with symbols and numbers.",
+    "Outdated apps can expose you to threats\u2014update now!"
+  ]
+}

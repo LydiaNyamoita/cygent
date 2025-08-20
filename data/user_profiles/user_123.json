@@ -1,0 +1,9 @@
+{
+  "user_id": "user_123",
+  "behavior_counts": {
+    "weak_password": 1
+  },
+  "nudges_given": [
+    "Enable 2FA to improve your account security."
+  ]
+}

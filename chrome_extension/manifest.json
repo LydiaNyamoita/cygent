@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Cyber Hygiene Guard",
+  "version": "1.2.0",
+  "description": "URL risk checks, password hygiene nudges, and fingerprinting detection.",
+  "permissions": ["storage", "notifications", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "128": "icon.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Cyber Hygiene" }
+}
