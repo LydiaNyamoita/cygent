@@ -1,5 +1,5 @@
 # Logs & DB
-*.db
-/data/cyber_agent.db
+# *.db
+# /data/cyber_agent.db
 /archive/
 .env
