@@ -397,8 +397,3 @@ scikit-learn
 
 This project is open-source under the MIT License.
 
-## Contact
-
-Developed by **Alex Tanui**  
-Software & AI Engineer, Lighthouse Insights Australia  
-GitHub: [AlexTanui](https://github.com/AlexTanui)  
