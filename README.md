@@ -1,8 +1,8 @@
-# CyberEngineAAgent: An AI-Driven Cyber Hygiene Assistant Empowering Human-Centric Security
+# Cygent: An AI-Driven Cyber Hygiene Assistant Empowering Human-Centric Security
 
 ## Abstract
 
-CyberEngineAAgent is an interdisciplinary research and engineering project that leverages state-of-the-art Natural Language Processing (NLP), machine learning (ML), and behavioral science to enhance end-user cybersecurity awareness and resilience. By embedding adaptive, context-aware AI models into a browser extension ecosystem, the system delivers personalized risk assessments, real-time phishing detection, password hygiene monitoring, and privacy-preserving nudges to mitigate human vulnerabilities that lead to cyber breaches.
+Cygent is an interdisciplinary research and engineering project that leverages state-of-the-art Natural Language Processing (NLP), machine learning (ML), and behavioral science to enhance end-user cybersecurity awareness and resilience. By embedding adaptive, context-aware AI models into a browser extension ecosystem, the system delivers personalized risk assessments, real-time phishing detection, password hygiene monitoring, and privacy-preserving nudges to mitigate human vulnerabilities that lead to cyber breaches.
 
 The system operates at the intersection of cybersecurity, AI, and human-computer interaction (HCI), translating technical threat intelligence into actionable, user-friendly interventions. It offers a novel architecture combining server-side AI inference, client-side behavioral analytics, and interactive visualization to build longitudinal user risk profiles and assess system efficacy.
 
