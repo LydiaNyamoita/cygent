@@ -3,3 +3,5 @@
 # /data/cyber_agent.db
 /archive/
 .env
+.venv
+venv/
