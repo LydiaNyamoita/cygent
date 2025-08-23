@@ -1,34 +1,5 @@
-// // popup.js
-// document.getElementById("nudgeButton").addEventListener("click", async () => {
-//   const behavior = document.getElementById("behaviorSelect").value;
-//   const res = await fetch(`http://127.0.0.1:8000/nudge?user_id=user_001&behavior=${behavior}`);
-//   const data = await res.json();
-//   document.getElementById("nudgeOutput").innerText = data.nudge;
-// });
 
-// document.getElementById("phishButton").addEventListener("click", async () => {
-//   const inputText = document.getElementById("phishInput").value.trim();
-//   if (!inputText) {
-//     document.getElementById("phishResult").innerText = "Please enter text or URL to analyze.";
-//     return;
-//   }
-
-//   const res = await fetch("http://127.0.0.1:8000/analyze_url", {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/json"
-//     },
-//     body: JSON.stringify({ url: inputText })
-//   });
-
-//   const data = await res.json();
-//   const resultEl = document.getElementById("phishResult");
-//   resultEl.innerText = `Verdict: ${data.risk.toUpperCase()} - ${data.message}`;
-//   resultEl.className = data.risk === "none" ? "safe" : "phishing";
-// });
-
-
-// chrome_extension/popup.js
+// chromex_tension/popup.js
 (async () => {
   const API_BASE = "http://127.0.0.1:8000";
 
@@ -157,23 +128,57 @@
   // -----------------------------
   // 2) PHISHING ANALYZE (unchanged)
   // -----------------------------
+  // if (els.phishButton && els.phishInput && els.phishResult) {
+  //   els.phishButton.addEventListener("click", async () => {
+  //     const inputText = els.phishInput.value.trim();
+  //     if (!inputText) {
+  //       els.phishResult.innerText = "Please enter text or URL to analyze.";
+  //       return;
+  //     }
+  //     const res = await fetch(`${API_BASE}/analyze_url`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ url: inputText, user_id: USER_ID })
+  //     });
+  //     const data = await res.json();
+  //     els.phishResult.innerText = `Verdict: ${(data.risk || "none").toUpperCase()} - ${data.message || ""}`;
+  //     els.phishResult.className = (String(data.risk || "").toLowerCase() === "none") ? "safe" : "phishing";
+  //   });
+  // }
+
   if (els.phishButton && els.phishInput && els.phishResult) {
-    els.phishButton.addEventListener("click", async () => {
-      const inputText = els.phishInput.value.trim();
-      if (!inputText) {
-        els.phishResult.innerText = "Please enter text or URL to analyze.";
-        return;
-      }
-      const res = await fetch(`${API_BASE}/analyze_url`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: inputText, user_id: USER_ID })
-      });
-      const data = await res.json();
-      els.phishResult.innerText = `Verdict: ${(data.risk || "none").toUpperCase()} - ${data.message || ""}`;
-      els.phishResult.className = (String(data.risk || "").toLowerCase() === "none") ? "safe" : "phishing";
+  els.phishButton.addEventListener("click", async () => {
+    const inputText = els.phishInput.value.trim();
+    if (!inputText) {
+      els.phishResult.innerText = "Please enter text or URL to analyze.";
+      return;
+    }
+
+    const res = await fetch(`${API_BASE}/analyze_url`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: inputText, user_id: USER_ID })
     });
-  }
+
+    const data = await res.json();
+    console.log("[Popup API result]", data);   // 👈 debug log
+
+    // Base verdict
+    let verdict = `Verdict: ${(data.risk || "none").toUpperCase()} - ${data.message || ""}`;
+
+    // Advice (with line breaks)
+    let advice = data.advice ? `\n\nAdvice:\n${data.advice}` : "";
+
+    // Display
+    els.phishResult.innerText = data.advice;
+
+    // Risk styling
+    els.phishResult.className = (String(data.risk || "").toLowerCase() === "none")
+      ? "safe"
+      : "phishing";
+  });
+}
+
 
   // -----------------------------
   // 3) PASSWORD CHECK (hash-only) — optional UI

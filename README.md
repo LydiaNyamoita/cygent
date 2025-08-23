@@ -2,16 +2,19 @@
 
 ## Abstract
 
-Cygent is an interdisciplinary research and engineering project that leverages state-of-the-art Natural Language Processing (NLP), machine learning (ML), and behavioral science to enhance end-user cybersecurity awareness and resilience. By embedding adaptive, context-aware AI models into a browser extension ecosystem, the system delivers personalized risk assessments, real-time phishing detection, password hygiene monitoring, and privacy-preserving nudges to mitigate human vulnerabilities that lead to cyber breaches.
+Cygent is an intelligent agent designed to improve end-user cyber hygiene by combining machine learning phishing detection, heuristic analysis, Google Safe Browsing integration, and password hygiene monitoring with real-time behavioural nudges.
 
-The system operates at the intersection of cybersecurity, AI, and human-computer interaction (HCI), translating technical threat intelligence into actionable, user-friendly interventions. It offers a novel architecture combining server-side AI inference, client-side behavioral analytics, and interactive visualization to build longitudinal user risk profiles and assess system efficacy.
+Delivered as a Chrome browser extension connected to a FastAPI backend, the system analyzes URLs, monitors password strength and reuse, and issues timely, privacy-preserving feedback to guide safer online behaviour.
 
-## Table of Contents
+A Streamlit analytics dashboard provides real-time visualisation of user interactions, phishing detection outcomes, and nudge effectiveness — enabling longitudinal analysis and evaluation of behaviour change.
+
+<!-- ## Table of Contents
 - [CyberEngineAAgent: An AI-Driven Cyber Hygiene Assistant Empowering Human-Centric Security](#cyberengineaagent-an-ai-driven-cyber-hygiene-assistant-empowering-human-centric-security)
   - [Abstract](#abstract)
   - [Table of Contents](#table-of-contents)
   - [Introduction and Motivation](#introduction-and-motivation)
   - [System Architecture](#system-architecture)
+    - [Architecture Overview](#architecture-overview)
     - [1. Backend AI Inference Engine](#1-backend-ai-inference-engine)
     - [2. Behavioral Analytics \& Data Management](#2-behavioral-analytics--data-management)
     - [3. Browser Extension (Chrome/Firefox)](#3-browser-extension-chromefirefox)
@@ -43,83 +46,182 @@ The system operates at the intersection of cybersecurity, AI, and human-computer
     - [Browser Extension](#browser-extension)
   - [Future Improvements](#future-improvements)
   - [License](#license)
-  - [Contact](#contact)
+  - [Contact](#contact) -->
 
 ## Introduction and Motivation
 
-Human behavior remains a significant vulnerability in cybersecurity. Phishing, credential reuse, and tracking mechanisms like browser fingerprinting exploit users' cognitive biases and limited security knowledge.
+Human behaviour remains a persistent vulnerability in cybersecurity; phishing attacks, password reuse, and unsafe browsing habits are among the leading causes of breaches.
 
-CyberEngineAAgent addresses this gap by:
-- Using advanced NLP and ML to assess phishing and suspicious behavior.
-- Modeling user behavior to identify patterns that indicate security risk.
-- Providing personalized nudges to guide safer online behavior.
-- Integrating seamlessly into the browser for timely, context-aware interventions.
+- Cygent addresses this challenge by:
+- Detecting phishing URLs using a hybrid approach (ML + heuristics + Google Safe Browsing API).
+- Monitoring password strength, entropy, and reuse during signups and logins.
+- Delivering nudges and adaptive feedback directly in the browser.
+- Logging anonymized behavioural data to enable evaluation of effectiveness.
+- Providing a dashboard to visualise usage trends, risk profiles, and nudge performance.
 
 ## System Architecture
+### 1. Architecture overview
 
-### 1. Backend AI Inference Engine
-- Uses heuristic and transformer-based NLP models to analyze URLs and user inputs.
-- Runs classification models on labeled phishing datasets to provide probabilistic risk scores.
-- Exposes RESTful endpoints for the browser extension and dashboard.
 
-### 2. Behavioral Analytics & Data Management
-- Logs anonymized interactions like passwords, URLs, and response to nudges.
-- Stores data using SQLite via SQLAlchemy ORM.
-- Supports session ID tagging and timestamping to track behavior over time.
++---------------------+        +----------------------------+
+|   User's Browser    | <----> |     Browser Extension      |
+| (content/background)|        | (DOM, popup, notifications)|
++---------------------+        +----------------------------+
+            |                              |
+            v                              v
+   +-------------------+        +--------------------------+
+   |  REST API (FastAPI)| <----> |  SQLite Behavior Logger  |
+   +-------------------+        +--------------------------+
+            |
+            v
+ +----------------------------+
+ |   Streamlit Dashboard      |
+ | (User metrics, phishing,   |
+ |  password hygiene, nudges) |
+ +----------------------------+
 
-### 3. Browser Extension (Chrome/Firefox)
-- **Content Scripts:** Monitor DOM events like form fills and link clicks.
-- **Background Scripts:** Handle URL monitoring, notifications, and communication with backend.
-- **Popup UI:** User interface for manual checks, dashboard, and feedback delivery.
+
+     +-------------------------------------------------------------+
+|                                                             |
+|                    User's Browser                           |
+|                                                             |
+|  +------------------+      +-------------------+            |
+|  |  Content Script  | <--> |   Background.js   | <----------+--- User interacts with web pages, 
+|  |  (content.js)    |      |  (tab monitor &   |    Fetch   |   password fields, URLs, etc.
+|  |  password checks)|      |  notifications)  |            |
+|  +------------------+      +-------------------+            |
+|          |                         |                        |
+|          | Monitors DOM events     | Manages notifications  |
+|          | (passwords, URLs)       | & API communication    |
+|          v                         v                        |
+|  +---------------------------------------------------+      |
+|  |           Chrome Extension Popup UI               |      |
+|  |  (manual URL/password checks, user feedback)      |      |
+|  +---------------------------------------------------+      |
+|                                                             |
++-------------------------------|-----------------------------+
+                                |
+                       Communicates via Chrome APIs
+                                |
+                                v
++-------------------------------------------------------------+
+|                                                             |
+|                     Backend Server                          |
+|               (FastAPI + ML Models + DB)                    |
+|                                                             |
+|  +-----------------+      +----------------------+          |
+|  | Phishing Model  |      | User Behavior Logger |          |
+|  +-----------------+      +----------------------+          |
+|                                                             |
+|  • NLP + ML inference for phishing risk analysis            |
+|  • Heuristic checks (TLDs, subdomains, keywords, etc.)      |
+|  • Password hygiene API (entropy, reuse, strength)          |
+|  • Personalized nudges (behaviour-based advice)             |
+|  • SQLite DB for user interaction logs                      |
+|                                                             |
++-------------------------------|-----------------------------+
+                                |
+                         RESTful API calls
+                                |
+                                v
++-------------------------------------------------------------+
+|                                                             |
+|             Streamlit Analytics Dashboard                   |
+|                                                             |
+|  • Visualizes aggregated user behaviour                     |
+|  • Shows phishing risk trends, password hygiene stats        |
+|  • Tracks effectiveness of nudges over time                 |
+|  • Provides actionable insights for improvement             |
+|                                                             |
++-------------------------------------------------------------+
+
+### 2. Backend (Fast API)
+- POST /analyze_url → Hybrid phishing analysis (ML + heuristics + Safe Browsing).
+- POST /check_password → Password strength, entropy, and reuse analysis.
+- GET /nudge → Behaviour-based advice.
+- Logs results into SQLite for later evaluation.
+
+### 2. Browser extension
+- Content Script (content.js) → Monitors password fields, evaluates hygiene, triggers nudges.
+- Background Script (background.js) → Monitors tab navigation, checks URLs, shows phishing/safe browsing notifications.
+- Popup UI (popup.js) → Manual interface for URL/password checks and feedback.
+
+### 3. Database/ Tables
+- url_checks → Logs URL risk results, ML prediction, heuristics, advice.
+- password_checks → Logs password strength, entropy, reuse flags.
+- nudge_log → Records behaviour → nudge mappings.
+- events → General event logging for evaluation.
 
 ### 4. Streamlit Dashboard
-- Provides analytics on phishing detection, nudges, and user interactions.
-- Helps improve models and identify trends in behavior.
+- Visualises phishing detection accuracy, URL risk distribution, password reuse trends, and nudge effectiveness.
+- Provides per-user security summaries and exportable reports.
+- Useful for both research evaluation and user feedback.
 
 ## Methodology
 
-### Data Collection & Training
-- Uses datasets of phishing, malicious, and benign URLs.
-- Fine-tunes pre-trained language models (BERT-like) on cybersecurity tasks.
-- Uses cross-validation and stratified sampling.
+### Phishing detection
+- ML model training:
+    - Collected labelled phishing and benign URLs from PhishTank, OpenPhish, and Alexa Top Sites.
+    - Cleaned and preprocessed data (e.g., normalising domains, removing duplicates).
+    - Trained a lightweight classifier (scikit-learn) to distinguish phishing vs safe URLs.
+- Heuristics (rule-based checks): suspicious TLDs, excessive subdomains, IP-based URLs, lookalike domains (paypa1.com), and phishing keywords (“verify your account”, “urgent”, etc.).
+- Google Safe Browsing API: cross-checks URLs against Google’s real-time list of unsafe sites.
+- Risk levels returned: none, low, medium, high.
 
-### Behavioral Modeling & Nudging
-- Triggers nudges for weak passwords, suspicious activity, and risky browsing.
-- Implements principles from behavioral economics (salience, framing, loss aversion).
-- Uses reinforcement learning to personalize nudges.
+### Password Hygiene
+- Entropy calculation:
 
-### Privacy and Security
-- Passwords hashed client-side using SHA-256.
-- All user data is anonymized and stored locally.
-- Compliant with GDPR and privacy regulations.
+        ![alt text](image-1.png)
 
-## Evaluation and Results
+  where L = password length and C = size of the character set used.
 
-- **Phishing Detection Accuracy:** 85%+ with low false positives.
-- **Behavior Change:** Increased password complexity and reduced risky clicks.
-- **User Feedback:** High perceived usability and usefulness of nudges.
+- Heuristics: flags common passwords, sequential digits (1234), keyboard runs (qwerty), and only letters/digits.
+- Scoring (0–4): Very Weak → Very Strong.
+- Reuse detection: locally stores password fingerprints as:
+  ``` scss
+      SHA-256(password + pepper + user_id)
+  ```
+ensuring privacy while detecting reused credentials.
 
-## Impact and Significance
+### Behavioural Nudging
+- Prompts at decision points (typing a password, opening a risky site).
+- Reminders via lightweight notifications (⚠️ Weak password / ⚠️ Suspicious site).
+- Positive reinforcement for good behaviour (✅ Strong password / ✅ Safe site).
+- Grounded in Nudge Theory, Fogg’s Behaviour Model, and COM-B framework to ensure feedback is motivating but not intrusive.
+
+### Privacy & Security
+
+- No raw passwords are stored.
+- Only hashed identifiers are transmitted to backend.
+- Minimal, anonymised logging → ensures GDPR-conscious evaluation without exposing user data.
+
+## Impact and Significance !!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 CyberEngineAAgent contributes by:
 - Bridging AI with human-centric cybersecurity.
 - Providing an operational, adaptable platform for behavior-aware threat defense.
 - Enabling analytics-driven cybersecurity risk management for individuals and institutions.
 
+## Evaluation 
+
+- Phishing Detection: Precision, recall, F1, latency.
+- Passwords: Weak/reuse rate, entropy distribution, conversion to strong after nudge.
+- Nudges: Frequency, actionability, notification fatigue.
+- Dashboard: Tracks per-user risk trends, nudge counts, and password hygiene improvements.
+- System Performance: API uptime, notification delivery success.
+
 ## Installation & Usage Guide
 
 ### Requirements
-- OS: Windows/macOS/Linux
-- Python 3.9+
-- Chrome or Firefox (latest)
-- Node.js and npm (optional for building extensions)
+- Python 3.11+
+- Chrome (latest, Developer Mode enabled under manage extensions)
 
 ### Setup Steps
 
 1. **Clone the repo**
 ```bash
-git clone https://github.com/AlexTanui/CyberEngineAAgent.git
-cd CyberEngineAAgent
+git git clone https://github.com/yourusername/cygent.git
+cd cygent
 ```
 
 2. **Create and activate virtual environment**
@@ -137,7 +239,8 @@ pip install -r requirements.txt
 
 4. **Run the backend API**
 ```bash
-python app/main.py --mode api
+uvicorn app.main:app --reload
+
 ```
 
 5. **Launch Streamlit dashboard**
@@ -146,160 +249,25 @@ streamlit run app/streamlit_app.py
 ```
 
 6. **Load the browser extension**
-- Open Chrome/Firefox > Extensions/Add-ons.
+- Open Chrome > Extensions/Add-ons.
 - Enable Developer Mode.
 - Click "Load Unpacked" or "Load Temporary Add-on".
 - Choose the `chrome_extension` folder.
 
 ### API Endpoints
-- `POST /analyze_url`: Returns phishing risk level.
-- `GET /phishing_check`: Checks a given URL for phishing.
-- `GET /nudge`: Returns behavior-based nudges.
+- `POST /analyze_url`: Checks URLs for pishing.
+- `GET /nudge`: Returns behavior-based nudges/advice.
 - `POST /check_password`: Checks for weak or reused passwords.
 
-## Architecture Overview
-
-```
-+---------------------+        +---------------------------+
-|   User's Browser    | <----> |     Browser Extension     |
-| (content/background)|        | (DOM, popup, alerts)      |
-+---------------------+        +---------------------------+
-            |                            |
-            v                            v
-   +-------------------+     +-------------------------+
-   |  REST API (FastAPI)| <-> |  SQLite Behavior Logger |
-   +-------------------+     +-------------------------+
-            |
-            v
- +----------------------------+
- | Streamlit Dashboard        |
- | (User metrics, phishing,   |
- |  nudge effectiveness)      |
- +----------------------------+
-```
-Architecture
-diff
-Copy
-Edit
-+------------------------------------------------------------+
-|                                                            |
-|                    User's Browser                           |
-|                                                            |
-|  +-----------------+      +-----------------+              |
-|  | Content Scripts | <--> | Background.js   | <------------+--- User interacts with web pages,
-|  | (content.js)    |      | (background.js) |     Fetch    |   password fields, URLs, etc.
-|  +-----------------+      +-----------------+             |
-|         |                         |                        |
-|         | Monitors DOM events     | Manages notifications  |
-|         |                         |                        |
-|         v                         v                        |
-|  +-------------------------------------------+             |
-|  |        Chrome Extension Popup UI          |             |
-|  +-------------------------------------------+             |
-|                                                            |
-+------------------------------|-----------------------------+
-                               |
-                      Communicates via Chrome APIs
-                               |
-                               v
-+------------------------------------------------------------+
-|                                                            |
-|                     Backend Server                         |
-|               (FastAPI + ML Models + DB)                   |
-|                                                            |
-|  +----------------+     +---------------------+           |
-|  | Phishing Model |     | User Behavior Logger |           |
-|  +----------------+     +---------------------+           |
-|                                                            |
-|  - NLP + ML inference for URL risk analysis                 |
-|  - Personalized nudges based on logged behaviors            |
-|  - Password reuse API                                        |
-|  - SQLite DB or CSV logs for user interaction data          |
-|                                                            |
-+------------------------------|-----------------------------+
-                               |
-                        RESTful API calls
-                               |
-                               v
-+------------------------------------------------------------+
-|                                                            |
-|                 Streamlit Analytics Dashboard              |
-|                                                            |
-| - Visualizes aggregated user behavior                       |
-| - Shows trends of phishing risk, password hygiene, nudges  |
-| - Provides actionable insights for system improvement       |
-|                                                            |
-+------------------------------------------------------------+
-
-## 🔧 COMPONENTS & DEPLOYMENT OPTIONS
-
-### 1. 🌐 Browser Extension (Chrome/Firefox Plugin)
-
-You’ve built a working browser extension.
-
-#### ✅ Deployment Options:
-
-**Local (for development):**
-1. Open `chrome://extensions` in Chrome.
-2. Enable “Developer mode”.
-3. Click “Load unpacked” and select the extension folder.
-
-**Public release (Chrome Web Store):**
-1. Create a developer account: https://chromewebstore.google.com/
-2. Pay a one-time fee ($5 USD).
-3. Zip your extension folder (`manifest.json`, `popup.html`, `background.js`, etc.).
-4. Upload it to the Web Store with assets (logo, description, screenshots).
-5. Wait for review and approval.
-
-**Firefox Add-on Store:**
-- Follow Mozilla’s guidelines to package and submit the extension.
 
 ---
 
-### 2. 🧠 Backend AI Engine (Python + SQLite + NLP)
-
-#### ✅ Deployment Options:
-
-**Run locally:**
-```bash
-git clone https://github.com/yourusername/uda9-cyber-hygiene.git
-cd uda9-cyber-hygiene
-
-# Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows use venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the backend server
-python app.py
-```
-
-**Deploy online (for public/enterprise use):**
-- Use platforms like Render, Heroku, Railway, or a VPS (e.g., DigitalOcean).
-- Convert the app into a REST API (using FastAPI or Flask).
-- Set up an HTTPS endpoint that the browser extension can call.
-
-**Example: Deploying with Render**
-1. Push your code to GitHub.
-2. Go to [Render](https://render.com) → New Web Service.
-3. Connect your GitHub repo.
-4. Set build command:
-```bash
-pip install -r requirements.txt
-python app.py
-```
-5. Configure environment variables (if needed).
-6. Deploy and obtain a public URL.
-
----
 
 ### 3. 📊 Database (SQLite)
 
 - SQLite is file-based — suitable for local testing.
 - For production/scaling, consider upgrading to PostgreSQL, PlanetScale, Supabase, or AWS RDS.
-- Migrate the SQLite database schema and data accordingly.
+
 
 ---
 The SQLite database lives in:  
@@ -310,88 +278,59 @@ data/cyber_agent.db
 ### Tables
 
 #### 1. `url_checks`
-| Column       | Type      | Description                      |
-|--------------|----------|----------------------------------|
-| id           | INTEGER  | Primary key (auto-increment)     |
-| user_id      | TEXT     | User/session identifier          |
-| url          | TEXT     | URL scanned                      |
-| risk         | TEXT     | Risk level (`safe`, `unsafe`)    |
-| message      | TEXT     | Risk explanation                 |
-| extra        | JSON     | Additional model output          |
-| timestamp    | DATETIME | When scan was performed          |
+| Column    | Type     | Description                                   |
+| --------- | -------- | --------------------------------------------- |
+| id        | INTEGER  | Primary key (auto-increment)                  |
+| user_id  | TEXT      |  User/session identifier                       |
+| url       | TEXT     | URL scanned                                   |
+| risk      | TEXT     | Risk level (`none`, `low`, `medium`, `high`)  |
+| message   | TEXT     | Human-readable risk explanation/advice        |
+| extra     | JSON     | Additional model output (heuristics, ML, GSB) |
+| timestamp | DATETIME | When scan was performed                       |
+
 
 #### 2. `nudge_log`
-| Column       | Type      | Description                      |
-|--------------|----------|----------------------------------|
-| id           | INTEGER  | Primary key                      |
-| user_id      | TEXT     | User/session identifier          |
-| behavior     | TEXT     | Behavior that triggered nudge    |
-| nudge        | TEXT     | Delivered nudge text             |
-| timestamp    | DATETIME | When delivered                   |
+| Column    | Type     | Description                        |
+| --------- | -------- | ---------------------------------- |
+| id        | INTEGER  | Primary key                        |
+| user_id  | TEXT      | User/session identifier            |
+| behavior  | TEXT     | Behaviour that triggered the nudge |
+| nudge     | TEXT     | Delivered nudge/advice text        |
+| timestamp | DATETIME | When delivered                     |
+
 
 #### 3. `events`
-| Column       | Type      | Description                      |
-|--------------|----------|----------------------------------|
-| id           | INTEGER  | Primary key                      |
-| event_type   | TEXT     | Type of event (`url_check`, `password_check`, etc.) |
-| user_id      | TEXT     | User/session identifier          |
-| payload      | JSON     | Raw details                      |
-| timestamp    | DATETIME | When logged                      |
+| Column      | Type     | Description                                             |
+| ----------- | -------- | ------------------------------------------------------- |
+| id          | INTEGER  | Primary key                                             |
+| event_type | TEXT      | Type of event (`url_check`, `password_check`, etc.)     |
+| user_id    | TEXT      | User/session identifier                                 |
+| payload     | JSON     | Raw event details (ML confidence, strength score, etc.) |
+| timestamp   | DATETIME | When logged                                             |
 
----
 
-## 🧱 System Architecture Overview
+#### 4. `password_checkss`
+| Column    | Type     | Description                                     |
+| --------- | -------- | ----------------------------------------------- |
+| id        | INTEGER  | Primary key                                     |
+| user_id  | TEXT     | User/session identifier                         |
+| verdict   | TEXT     | Final verdict (`weak`, `reused`, `strong`)      |
+| reused    | BOOLEAN  | True if password was reused (scoped hash match) |
+| score     | INTEGER  | Strength score (0–4)                            |
+| length    | INTEGER  | Password length                                 |
+| classes   | INTEGER  | Number of character classes used                |
+| entropy   | FLOAT    | Shannon entropy (bits)                          |
+| timestamp | DATETIME | When check was performed                        |
 
-```
-+-----------------------+
-|  Browser Extension    |
-|  (Chrome/Firefox)     |
-+----------+------------+
-           |
-           | REST API Call
-           v
-+-----------------------+
-|  Python Flask API     |
-|  + NLP Engine         |
-|  + SQLite DB          |
-+-----------------------+
-           |
-           | AI/NLP Analysis
-           v
-+-----------------------+
-|   Nudges/Insights     |
-| (Security Suggestions)|
-+-----------------------+
-```
 
----
-
-## 📦 Requirements
-
-### Python Dependencies
-```
-flask
-sqlalchemy
-nltk
-transformers
-pandas
-scikit-learn
-```
-
-### Browser Extension
-- `manifest.json`
-- `popup.html`
-- `background.js`
-- `content.js`
 
 ## Future Improvements
 
-- **Federated Learning** for privacy-preserving ML model updates.
-- **Dark Web Credential Monitoring** via HaveIBeenPwned API.
-- **Cross-Platform Support** for Edge, Safari, and mobile browsers.
-- **Advanced Behavioral Modeling** using biometrics and RL.
-- **Gamification** for improved engagement and training.
-- **Formal Privacy & Security Audits**.
+- Adaptive nudging (history-aware, personalised).
+- User settings for notification preferences.
+- Integration with HaveIBeenPwned for credential breach alerts.
+- Cloud deployment of backend (AWS, Render, Railway).
+- Enhanced dashboard analytics (user cohorts, longitudinal studies).
 
 ## License
 

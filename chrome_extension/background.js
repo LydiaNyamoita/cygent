@@ -93,6 +93,40 @@ function recordNotified(tabId, url) {
 }
 
 // Core: check a tab's URL and alert if risky
+// async function checkTabUrl(tabId, url) {
+//   if (!url || !/^https?:\/\//i.test(url)) return;
+//   if (!shouldCheck(tabId, url)) return;
+
+//   recordChecked(tabId, url);
+//   const result = await analyzeUrlRisk(url);
+//   if (!result) return;
+
+//   const risk = String(result.risk || "").toLowerCase();
+//   const msg =
+//     result.message ||
+//     (risk === "high"
+//       ? "Suspicious page detected."
+//       : risk === "medium"
+//       ? "This page looks somewhat risky."
+//       : "URL scanned.");
+
+//   if (risk === "high") {
+//     if (!alreadyNotified(tabId, url)) {
+//       notify("⚠️ Cyber Hygiene Alert", msg, "cyber-hygiene-alert-");
+//       recordNotified(tabId, url);
+//     }
+//   } else if (risk === "medium") {
+//     // Optional: notify for medium too (comment out if not desired)
+//     if (!alreadyNotified(tabId, url)) {
+//       notify("⚠️ Caution Recommended", msg, "cyber-hygiene-warn-");
+//       recordNotified(tabId, url);
+//     }
+//   } else {
+//     // Low risk: no notification; could log silently if you want
+//   }
+// }
+
+
 async function checkTabUrl(tabId, url) {
   if (!url || !/^https?:\/\//i.test(url)) return;
   if (!shouldCheck(tabId, url)) return;
@@ -102,29 +136,43 @@ async function checkTabUrl(tabId, url) {
   if (!result) return;
 
   const risk = String(result.risk || "").toLowerCase();
-  const msg =
-    result.message ||
-    (risk === "high"
-      ? "Suspicious page detected."
-      : risk === "medium"
-      ? "This page looks somewhat risky."
-      : "URL scanned.");
+  const msg = result.advice || result.message || "URL scanned.";
 
-  if (risk === "high") {
-    if (!alreadyNotified(tabId, url)) {
-      notify("⚠️ Cyber Hygiene Alert", msg, "cyber-hygiene-alert-");
-      recordNotified(tabId, url);
-    }
-  } else if (risk === "medium") {
-    // Optional: notify for medium too (comment out if not desired)
-    if (!alreadyNotified(tabId, url)) {
-      notify("⚠️ Caution Recommended", msg, "cyber-hygiene-warn-");
-      recordNotified(tabId, url);
-    }
-  } else {
-    // Low risk: no notification; could log silently if you want
-  }
+  console.log("[Cyber Hygiene] API result:", result);
+  console.log("[Cyber Hygiene] Notification msg:", msg);
+
+  if (!alreadyNotified(tabId, url)) {
+  let title = "Cyber Hygiene Check"; // one consistent title
+  let msg = result.advice || result.message || "URL scanned.";
+
+  const notifId = notify(title, msg, "cyber-hygiene-");
+  recordNotified(tabId, url);
+
+  setTimeout(() => chrome.notifications.clear(notifId), 2000);
 }
+ 
+
+//   if (!alreadyNotified(tabId, url)) {
+//   let title, iconPrefix;
+//   if (risk === "high") {
+//     title = "⚠️ Cyber Hygiene Alert";
+//     iconPrefix = "cyber-hygiene-alert-";
+//   } else if (risk === "medium") {
+//     title = "⚠️ Caution Recommended";
+//     iconPrefix = "cyber-hygiene-warn-";
+//   } else {
+//     title = "✅ Safe Site";
+//     iconPrefix = "cyber-hygiene-safe-";
+//   }
+
+//   const notifId = notify(title, msg, iconPrefix);
+//   recordNotified(tabId, url);
+
+//   // Auto-clear after 2 seconds
+//   setTimeout(() => chrome.notifications.clear(notifId), 2000);
+// }
+}
+
 
 // Trigger on navigation complete (most reliable signal)
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
@@ -145,3 +193,4 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
   const tab = await chrome.tabs.get(tabId);
   if (tab?.url) checkTabUrl(tabId, tab.url);
 });
+
